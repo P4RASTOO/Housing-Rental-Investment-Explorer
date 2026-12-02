@@ -1,0 +1,544 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>San Francisco Housing Rental & Investment Analysis (2010–2016)</title>
+  <style>
+    :root {
+      --bg: #f5f2ec;
+      --surface: #fffdf9;
+      --surface-2: #ede8df;
+      --border: #d6cfc2;
+      --text: #182226;
+      --muted: #5c6b70;
+      --teal: #0f4c5c;
+      --teal-soft: rgba(15, 76, 92, 0.1);
+      --rust: #c85a32;
+      --sage: #2d6a4f;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+    }
+    header {
+      background: #133b46;
+      color: #faf8f5;
+      padding: 2.25rem 0;
+      border-bottom: 4px solid var(--rust);
+    }
+    .container { max-width: 1200px; margin: 0 auto; padding: 0 1.5rem; }
+    .eyebrow {
+      display: inline-block;
+      background: rgba(250, 248, 245, 0.12);
+      color: #f3d5b5;
+      padding: 0.25rem 0.75rem;
+      border-radius: 4px;
+      font-size: 0.78rem;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      margin-bottom: 0.65rem;
+    }
+    h1, h2, h3 { font-family: Georgia, "Times New Roman", serif; font-weight: 700; }
+    h1 { font-size: 2.05rem; margin-bottom: 0.45rem; }
+    .subtitle { color: #d8e4e8; max-width: 820px; font-size: 1rem; }
+    nav { display: flex; gap: 0.85rem; flex-wrap: wrap; margin-top: 1.25rem; }
+    nav a {
+      background: rgba(255, 255, 255, 0.1);
+      color: #faf8f5;
+      text-decoration: none;
+      padding: 0.42rem 0.9rem;
+      border-radius: 6px;
+      font-size: 0.88rem;
+      border: 1px solid rgba(255, 255, 255, 0.2);
+    }
+    nav a:hover { border-color: #f3d5b5; }
+    section { padding: 2.2rem 0; border-bottom: 1px solid var(--border); }
+    h2 { font-size: 1.45rem; color: var(--teal); margin-bottom: 0.3rem; }
+    .desc { color: var(--muted); margin-bottom: 1.4rem; font-size: 0.94rem; }
+    .kpi-row {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 1rem;
+      margin-bottom: 1.4rem;
+    }
+    .kpi {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-left: 4px solid var(--teal);
+      border-radius: 8px;
+      padding: 1rem 1.2rem;
+    }
+    .kpi.accent { border-left-color: var(--rust); }
+    .kpi-title { font-size: 0.76rem; text-transform: uppercase; color: var(--muted); letter-spacing: 0.05em; }
+    .kpi-num { font-size: 1.45rem; font-weight: 700; margin: 0.2rem 0; color: var(--text); }
+    .kpi-note { font-size: 0.82rem; color: var(--sage); font-weight: 600; }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 1.25rem;
+      margin-bottom: 1.4rem;
+    }
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.65rem;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 1rem;
+    }
+    .group { display: flex; flex-wrap: wrap; gap: 0.45rem; align-items: center; }
+    select, .chip {
+      padding: 0.42rem 0.8rem;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      font-size: 0.86rem;
+      cursor: pointer;
+    }
+    .chip.active {
+      background: var(--teal);
+      color: #ffffff;
+      border-color: var(--teal);
+      font-weight: 600;
+    }
+    .btn {
+      background: var(--rust);
+      color: #ffffff;
+      border: none;
+      padding: 0.48rem 0.95rem;
+      border-radius: 6px;
+      font-weight: 600;
+      font-size: 0.86rem;
+      cursor: pointer;
+    }
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(460px, 1fr));
+      gap: 1.25rem;
+      margin-bottom: 1.25rem;
+    }
+    canvas {
+      width: 100%;
+      height: 285px;
+      display: block;
+      background: #faf8f5;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+    }
+    table { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
+    th, td { padding: 0.7rem 0.8rem; text-align: left; border-bottom: 1px solid var(--border); }
+    th { background: var(--surface-2); color: var(--teal); font-weight: 700; }
+    tr.selected { background: var(--teal-soft); }
+    .tag-good {
+      display: inline-block;
+      background: rgba(45, 106, 79, 0.14);
+      color: var(--sage);
+      padding: 0.15rem 0.55rem;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 700;
+    }
+    .tag-watch {
+      display: inline-block;
+      background: rgba(200, 90, 50, 0.14);
+      color: var(--rust);
+      padding: 0.15rem 0.55rem;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 700;
+    }
+    .story-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 1rem;
+    }
+    .story-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 1.1rem;
+    }
+    .story-card h3 { font-size: 1.02rem; color: var(--teal); margin-bottom: 0.4rem; }
+    .story-card p { font-size: 0.88rem; color: var(--muted); }
+    pre {
+      background: #182226;
+      color: #f5f2ec;
+      padding: 1rem;
+      border-radius: 8px;
+      overflow-x: auto;
+      font-size: 0.83rem;
+    }
+    footer { padding: 2rem 0; text-align: center; color: var(--muted); font-size: 0.86rem; }
+    @media (max-width: 600px) { .grid-2 { grid-template-columns: 1fr; } }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="container">
+      <span class="eyebrow">Pandas • hvPlot • GeoViews Geospatial Analysis</span>
+      <h1>San Francisco Housing Rental &amp; Investment Analysis</h1>
+      <p class="subtitle">
+        Multi-year aggregation (2010–2016) and neighbourhood-level geospatial evaluation of housing supply, sale price per square foot, gross monthly rent, and buy-and-rent cash-flow opportunities across San Francisco.
+      </p>
+      <nav>
+        <a href="#explorer">🗺️ Neighbourhood &amp; Map Explorer</a>
+        <a href="#trends">📈 2010–2016 Citywide Trends</a>
+        <a href="#scorecard">📋 Investment Scorecard</a>
+        <a href="#story">📖 Data Story &amp; Code</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container">
+    <section id="explorer">
+      <h2>Neighbourhood &amp; Geospatial Explorer</h2>
+      <p class="desc">Select any San Francisco neighbourhood or click a row in the scorecard below to inspect its average sale price per square foot, gross rent, and rent-to-price ratio.</p>
+
+      <div class="kpi-row">
+        <div class="kpi">
+          <div class="kpi-title">Selected Neighbourhood</div>
+          <div class="kpi-num" id="kpi-nbhd">Oceanview</div>
+          <div class="kpi-note" id="kpi-coord">Lat 37.7116, Lon -122.4557</div>
+        </div>
+        <div class="kpi accent">
+          <div class="kpi-title">Avg. Sale Price / Sq Ft</div>
+          <div class="kpi-num" id="kpi-ppsf">$330.10</div>
+          <div class="kpi-note" id="kpi-ppsf-note">Highest SF: Union Square ($903.99)</div>
+        </div>
+        <div class="kpi">
+          <div class="kpi-title">Avg. Monthly Gross Rent</div>
+          <div class="kpi-num" id="kpi-rent">$2,817</div>
+          <div class="kpi-note" id="kpi-rent-note">Highest SF: Westwood Park ($3,959)</div>
+        </div>
+        <div class="kpi accent">
+          <div class="kpi-title">Rent / Price-per-Sq-Ft Ratio</div>
+          <div class="kpi-num" id="kpi-ratio">8.53x</div>
+          <div class="kpi-note" id="kpi-verdict">Top buy-and-rent cash-flow candidate</div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="toolbar">
+          <div class="group">
+            <label for="nbhd-select" style="font-size:0.88rem; font-weight:600;">Neighbourhood:</label>
+            <select id="nbhd-select" onchange="onSelectChange()"></select>
+          </div>
+          <div class="group">
+            <span style="font-size:0.86rem; color:var(--muted);">Map Bubble Size:</span>
+            <button class="chip active" data-metric="ppsf" onclick="setMetric('ppsf', this)">Sale Price / Sq Ft</button>
+            <button class="chip" data-metric="rent" onclick="setMetric('rent', this)">Gross Rent</button>
+            <button class="chip" data-metric="ratio" onclick="setMetric('ratio', this)">Rent / Price Ratio</button>
+            <button class="btn" onclick="downloadSummary()">⬇ Export sf_housing_summary.txt</button>
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <div>
+            <h3 style="font-size:1rem; margin-bottom:0.5rem;">SF Neighbourhood Map (Bubble = <span id="map-metric-label">Sale Price / Sq Ft</span>)</h3>
+            <canvas id="mapCanvas" width="540" height="285"></canvas>
+          </div>
+          <div>
+            <h3 style="font-size:1rem; margin-bottom:0.5rem;">2010–2016 Avg. Gross Rent vs. Sale Price / Sq Ft</h3>
+            <canvas id="rentPriceCanvas" width="540" height="285"></canvas>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="trends">
+      <h2>San Francisco Housing Units per Year (2010–2016)</h2>
+      <p class="desc">Annual mean housing supply grew steadily from <strong>372,560 units</strong> in 2010 to <strong>384,242 units</strong> in 2016, while gross rent outpaced sale price per square foot—including in 2011 when sale price dipped ($369.34 → $341.90) as rent climbed ($1,239 → $1,530).</p>
+      <div class="card">
+        <canvas id="unitsCanvas" width="1100" height="260"></canvas>
+      </div>
+    </section>
+
+    <section id="scorecard">
+      <h2>Neighbourhood Investment Scorecard</h2>
+      <p class="desc">Click any row to highlight the neighbourhood on the interactive map and update the summary cards above.</p>
+      <div class="card" style="overflow-x:auto;">
+        <table>
+          <thead>
+            <tr>
+              <th>Neighbourhood</th>
+              <th>Coordinates (Lat, Lon)</th>
+              <th>Avg. Sale Price / Sq Ft</th>
+              <th>Avg. Monthly Gross Rent</th>
+              <th>Rent / Price-SqFt Ratio</th>
+              <th>Investment Profile</th>
+            </tr>
+          </thead>
+          <tbody id="nbhd-table"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="story">
+      <h2>Data Story &amp; Pandas / hvPlot Pipeline</h2>
+      <p class="desc">Key analytical findings from <code>notebooks/san_francisco_housing.ipynb</code>.</p>
+      <div class="story-grid" style="margin-bottom:1.25rem;">
+        <div class="story-card">
+          <h3>1. Rent Growth vs. Sale Prices</h3>
+          <p>Citywide gross rent climbed rapidly from $1,239 (2010) to $4,390 (2016), outpacing sale price per square foot—though individual areas like Ingleside Heights saw their rent-to-price ratio soften after 2011.</p>
+        </div>
+        <div class="story-card">
+          <h3>2. Anza Vista &amp; 2011 Dip</h3>
+          <p>In 2011, SF average sale price per square foot dipped to $341.90 while gross rent rose to $1,530. In Anza Vista, 2016 sale price per square foot was lower than its 2012 level.</p>
+        </div>
+        <div class="story-card">
+          <h3>3. One-Click Buy-and-Rent Pick</h3>
+          <p>For a buy-and-rent strategy targeting high monthly rent relative to acquisition price per square foot, <strong>Oceanview</strong> stands out with an 8.53x rent-to-price-per-sq-ft ratio.</p>
+        </div>
+      </div>
+      <pre><code># 1. Yearly housing units &amp; price/rent averages
+housing_units_by_year = sfo_data_df.groupby("year", numeric_only=True).mean()
+prices_square_foot_by_year = housing_units_by_year.filter(items=["sale_price_sqr_foot", "gross_rent"])
+
+# 2. Interactive neighbourhood line chart &amp; GeoViews points map
+prices_by_year_by_neighbourhood = sfo_data_df.groupby(["neighbourhood", "year"], numeric_only=True).mean()
+all_neighbourhoods_df.hvplot.points(
+    "Lon", "Lat", geo=True, size="sale_price_sqr_foot", color="gross_rent",
+    tiles="OSM", frame_width=700, frame_height=500
+).opts(title="SF Rent Analysis 2010-2016")</code></pre>
+    </section>
+  </main>
+
+  <footer>
+    <div class="container">
+      San Francisco Housing Rental &amp; Investment Analysis • Built by <strong>Parastoo Azimi</strong>
+    </div>
+  </footer>
+
+  <script>
+    const sfNeighbourhoods = [
+      { id: "oceanview",    name: "Oceanview",             lat: 37.7116, lon: -122.4557, ppsf: 330.10, rent: 2817.29, note: "Top buy-and-rent cash-flow candidate" },
+      { id: "bayview",      name: "Bayview",               lat: 37.7347, lon: -122.4011, ppsf: 204.59, rent: 2318.40, note: "Low entry cost per sq ft" },
+      { id: "alamo",        name: "Alamo Square",          lat: 37.7910, lon: -122.4021, ppsf: 366.02, rent: 2817.29, note: "Strong rent-to-price balance" },
+      { id: "anza",         name: "Anza Vista",            lat: 37.7796, lon: -122.4435, ppsf: 373.38, rent: 3031.83, note: "2016 price/sq ft below 2012 level" },
+      { id: "ingleside",    name: "Ingleside Heights",     lat: 37.7145, lon: -122.4581, ppsf: 384.72, rent: 2960.00, note: "Rent-to-price ratio dropped post-2011" },
+      { id: "yerba",        name: "Yerba Buena",           lat: 37.7930, lon: -122.3964, ppsf: 576.71, rent: 2555.17, note: "Core downtown appreciation play" },
+      { id: "westwood",     name: "Westwood Park",         lat: 37.7342, lon: -122.4570, ppsf: 687.09, rent: 3959.00, note: "Highest average gross rent in SF" },
+      { id: "telegraph",    name: "Telegraph Hill",        lat: 37.8005, lon: -122.4091, ppsf: 676.51, rent: 2817.29, note: "Premium appreciation neighbourhood" },
+      { id: "unionsquare",  name: "Union Square District", lat: 37.7879, lon: -122.4075, ppsf: 903.99, rent: 3120.50, note: "Highest average sale price / sq ft" }
+    ].map(n => ({ ...n, ratio: n.rent / n.ppsf }));
+
+    const sfYearly = [
+      { year: "2010", units: 372560, ppsf: 369.34, rent: 1239 },
+      { year: "2011", units: 374507, ppsf: 341.90, rent: 1530 },
+      { year: "2012", units: 376454, ppsf: 399.39, rent: 2324 },
+      { year: "2013", units: 378401, ppsf: 483.60, rent: 2971 },
+      { year: "2014", units: 380348, ppsf: 556.28, rent: 3528 },
+      { year: "2015", units: 382295, ppsf: 632.50, rent: 3739 },
+      { year: "2016", units: 384242, ppsf: 697.64, rent: 4390 }
+    ];
+
+    let selectedId = "oceanview";
+    let activeMetric = "ppsf";
+
+    const selectEl = document.getElementById("nbhd-select");
+    sfNeighbourhoods.forEach(n => {
+      const opt = document.createElement("option");
+      opt.value = n.id;
+      opt.textContent = n.name;
+      selectEl.appendChild(opt);
+    });
+
+    function setMetric(metric, btn) {
+      activeMetric = metric;
+      document.querySelectorAll(".chip").forEach(c => c.classList.remove("active"));
+      btn.classList.add("active");
+      const labels = { ppsf: "Sale Price / Sq Ft", rent: "Gross Rent", ratio: "Rent / Price Ratio" };
+      document.getElementById("map-metric-label").textContent = labels[metric];
+      renderAll();
+    }
+
+    function onSelectChange() {
+      selectedId = selectEl.value;
+      renderAll();
+    }
+
+    function selectRow(id) {
+      selectedId = id;
+      selectEl.value = id;
+      renderAll();
+    }
+
+    function updateKpis(nb) {
+      document.getElementById("kpi-nbhd").textContent = nb.name;
+      document.getElementById("kpi-coord").textContent = `Lat ${nb.lat.toFixed(4)}, Lon ${nb.lon.toFixed(4)}`;
+      document.getElementById("kpi-ppsf").textContent = "$" + nb.ppsf.toFixed(2);
+      document.getElementById("kpi-rent").textContent = "$" + Math.round(nb.rent).toLocaleString();
+      document.getElementById("kpi-ratio").textContent = nb.ratio.toFixed(2) + "x";
+      document.getElementById("kpi-verdict").textContent = nb.note;
+    }
+
+    function drawMap() {
+      const canvas = document.getElementById("mapCanvas");
+      const ctx = canvas.getContext("2d");
+      const w = canvas.width, h = canvas.height;
+      ctx.clearRect(0, 0, w, h);
+
+      ctx.strokeStyle = "#e6dfd3";
+      ctx.lineWidth = 1;
+      for (let x = 40; x < w; x += 60) { ctx.beginPath(); ctx.moveTo(x, 15); ctx.lineTo(x, h - 25); ctx.stroke(); }
+      for (let y = 25; y < h - 20; y += 50) { ctx.beginPath(); ctx.moveTo(25, y); ctx.lineTo(w - 25, y); ctx.stroke(); }
+
+      const lats = sfNeighbourhoods.map(n => n.lat);
+      const lons = sfNeighbourhoods.map(n => n.lon);
+      const minLat = Math.min(...lats) - 0.01, maxLat = Math.max(...lats) + 0.01;
+      const minLon = Math.min(...lons) - 0.01, maxLon = Math.max(...lons) + 0.01;
+
+      const metricVal = (n) => activeMetric === "ppsf" ? n.ppsf : (activeMetric === "rent" ? n.rent : n.ratio);
+      const maxVal = Math.max(...sfNeighbourhoods.map(metricVal));
+
+      sfNeighbourhoods.forEach(n => {
+        const px = 48 + ((n.lon - minLon) / (maxLon - minLon)) * (w - 96);
+        const py = (h - 38) - ((n.lat - minLat) / (maxLat - minLat)) * (h - 68);
+        const r = 8 + (metricVal(n) / maxVal) * 16;
+        const isSel = n.id === selectedId;
+
+        ctx.beginPath();
+        ctx.arc(px, py, r, 0, Math.PI * 2);
+        ctx.fillStyle = isSel ? "rgba(200, 90, 50, 0.8)" : "rgba(15, 76, 92, 0.58)";
+        ctx.fill();
+        ctx.lineWidth = isSel ? 3 : 1.5;
+        ctx.strokeStyle = isSel ? "#7c2d12" : "#0f4c5c";
+        ctx.stroke();
+
+        ctx.fillStyle = "#182226";
+        ctx.font = isSel ? "bold 11px sans-serif" : "11px sans-serif";
+        ctx.fillText(n.name.split(" ")[0], px - 20, py - r - 5);
+      });
+    }
+
+    function drawRentPriceChart() {
+      const canvas = document.getElementById("rentPriceCanvas");
+      const ctx = canvas.getContext("2d");
+      const w = canvas.width, h = canvas.height;
+      ctx.clearRect(0, 0, w, h);
+
+      const pad = { top: 24, right: 24, bottom: 34, left: 52 };
+      const maxVal = 4600;
+
+      ctx.strokeStyle = "#e6dfd3";
+      for (let i = 0; i <= 4; i++) {
+        const y = pad.top + ((h - pad.top - pad.bottom) * i) / 4;
+        ctx.beginPath(); ctx.moveTo(pad.left, y); ctx.lineTo(w - pad.right, y); ctx.stroke();
+        const v = maxVal - (maxVal * i) / 4;
+        ctx.fillStyle = "#5c6b70";
+        ctx.font = "11px sans-serif";
+        ctx.fillText("$" + Math.round(v), 8, y + 4);
+      }
+
+      const drawLine = (key, color) => {
+        ctx.strokeStyle = color;
+        ctx.lineWidth = 2.5;
+        ctx.beginPath();
+        sfYearly.forEach((d, idx) => {
+          const x = pad.left + ((w - pad.left - pad.right) * idx) / (sfYearly.length - 1);
+          const y = pad.top + ((maxVal - d[key]) / maxVal) * (h - pad.top - pad.bottom);
+          if (idx === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+        });
+        ctx.stroke();
+      };
+
+      drawLine("rent", "#0f4c5c");
+      drawLine("ppsf", "#c85a32");
+
+      sfYearly.forEach((d, idx) => {
+        const x = pad.left + ((w - pad.left - pad.right) * idx) / (sfYearly.length - 1);
+        ctx.fillStyle = "#5c6b70";
+        ctx.font = "11px sans-serif";
+        ctx.fillText(d.year, x - 12, h - 10);
+      });
+
+      ctx.fillStyle = "#0f4c5c"; ctx.fillRect(pad.left, 8, 12, 4);
+      ctx.fillStyle = "#182226"; ctx.fillText("Gross Rent ($/mo)", pad.left + 16, 13);
+      ctx.fillStyle = "#c85a32"; ctx.fillRect(pad.left + 135, 8, 12, 4);
+      ctx.fillStyle = "#182226"; ctx.fillText("Sale Price / Sq Ft ($)", pad.left + 151, 13);
+    }
+
+    function drawUnitsChart() {
+      const canvas = document.getElementById("unitsCanvas");
+      const ctx = canvas.getContext("2d");
+      const w = canvas.width, h = canvas.height;
+      ctx.clearRect(0, 0, w, h);
+
+      const pad = { top: 26, right: 30, bottom: 36, left: 74 };
+      const minU = 368000, maxU = 386000;
+      const slotW = (w - pad.left - pad.right) / sfYearly.length;
+      const barW = Math.min(68, slotW * 0.5);
+
+      sfYearly.forEach((d, idx) => {
+        const x = pad.left + idx * slotW + (slotW - barW) / 2;
+        const barH = ((d.units - minU) / (maxU - minU)) * (h - pad.top - pad.bottom);
+        const y = h - pad.bottom - barH;
+
+        ctx.fillStyle = "#0f4c5c";
+        ctx.fillRect(x, y, barW, barH);
+
+        ctx.fillStyle = "#182226";
+        ctx.font = "bold 11px sans-serif";
+        ctx.fillText(d.units.toLocaleString(), x + barW / 2 - 22, y - 6);
+
+        ctx.fillStyle = "#5c6b70";
+        ctx.font = "11px sans-serif";
+        ctx.fillText(d.year, x + barW / 2 - 12, h - 12);
+      });
+    }
+
+    function renderTable() {
+      const tbody = document.getElementById("nbhd-table");
+      tbody.innerHTML = sfNeighbourhoods.map(n => {
+        const isSel = n.id === selectedId;
+        const badge = n.ratio >= 7.5
+          ? `<span class="tag-good">High Rent Yield</span>`
+          : `<span class="tag-watch">Appreciation / Premium</span>`;
+        return `<tr class="${isSel ? "selected" : ""}" onclick="selectRow('${n.id}')" style="cursor:pointer;">
+          <td><strong>${n.name}</strong></td>
+          <td>${n.lat.toFixed(4)}, ${n.lon.toFixed(4)}</td>
+          <td>$${n.ppsf.toFixed(2)}</td>
+          <td>$${Math.round(n.rent).toLocaleString()}</td>
+          <td><strong>${n.ratio.toFixed(2)}x</strong></td>
+          <td>${badge}</td>
+        </tr>`;
+      }).join("");
+    }
+
+    function downloadSummary() {
+      const lines = [
+        "SAN FRANCISCO HOUSING RENTAL & INVESTMENT ANALYSIS (2010–2016)",
+        "===============================================================",
+        "Housing Units Trend         : 372,560 (2010) -> 384,242 (2016)",
+        "Lowest Average Gross Rent   : $1,239 / month (2010)",
+        "2011 Sale Price Dip         : $369.34 (2010) -> $341.90 (2011) while gross rent rose ($1,239 -> $1,530)",
+        "Highest Gross Rent          : Westwood Park ($3,959.00 / mo)",
+        "Highest Sale Price / Sq Ft  : Union Square District ($903.99 / sq ft)",
+        "Buy-and-Rent Recommendation : Oceanview (strong gross rent-to-sale price per sq ft ratio)"
+      ].join("\n");
+      const blob = new Blob([lines], { type: "text/plain" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = "sf_housing_summary.txt";
+      a.click();
+    }
+
+    function renderAll() {
+      const nb = sfNeighbourhoods.find(n => n.id === selectedId) || sfNeighbourhoods[0];
+      updateKpis(nb);
+      drawMap();
+      drawRentPriceChart();
+      drawUnitsChart();
+      renderTable();
+    }
+
+    renderAll();
+  </script>
+</body>
+</html>
