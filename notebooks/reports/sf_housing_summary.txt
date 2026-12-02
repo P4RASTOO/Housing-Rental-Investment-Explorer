@@ -1,0 +1,10 @@
+SAN FRANCISCO HOUSING RENTAL & INVESTMENT ANALYSIS (2010–2016)
+===============================================================
+Dataset                     : sfo_neighborhoods_census_data.csv & neighbourhoods_coordinates.csv (73 neighbourhoods)
+Housing Units Trend         : Slightly positive growth from 372,560 units (2010) to 384,242 units (2016)
+Lowest Average Gross Rent   : $1,239 / month (2010) -> rose to $4,390 / month (2016)
+Sale Price / Sq Ft Dip      : Dropped from $369.34 (2010) to $341.90 (2011) while gross rent increased ($1,239 -> $1,530)
+Highest Gross Rent          : Westwood Park ($3,959.00 / mo average)
+Highest Sale Price / Sq Ft  : Union Square District ($903.99 / sq ft average)
+Anza Vista (2012 vs. 2016)  : 2016 sale price per sq ft was lower than 2012
+Buy-and-Rent Recommendation : Oceanview offers a strong gross rent-to-sale price per sq ft ratio for cash-flow-focused investment.
